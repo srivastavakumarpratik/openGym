@@ -11,8 +11,11 @@ export const START = '2026-11-02'
 
 // Short names for the Today screen; the workout screen keeps the catalogue's names.
 export const SHORT = {
-  '4580': 'Cat–cow', '3149': 'Chin tucks', '4601': 'Open book', '2941': 'Wall slides', '0688': 'Scapular pull-ups',
-  '4633': 'World’s greatest stretch', '4555': '90/90 hip switches', '1053': 'Half-kneeling hip flexor stretch',
+  '11572': 'Foam roller back extension', '5062': 'Chin tucks (lying)', '2941': 'Wall slides', '4568': 'Band pull-aparts',
+  '7553': 'Doorway pec stretch', '1422': 'Glute bridge with pelvic tilt', '1053': 'Half-kneeling hip flexor stretch',
+  '7622': 'Lying band hamstring stretch', '0959': 'Ragdoll forward fold', '0951': 'Deep squat hold', '5055': 'Dead hang',
+  '4580': 'Cat–cow', '3149': 'Chin tucks', '4601': 'Open book', '0688': 'Scapular pull-ups',
+  '4633': 'World’s greatest stretch', '4555': '90/90 hip switches',
   '2936': 'Knee-to-wall ankle rocks', '1686': 'Deep squat with reach', '3013': 'Glute bridge',
   '0652': 'Pull-up', '0662': 'Push-up', '0292': 'One-arm dumbbell row', '11016': 'Half-kneeling dumbbell press',
   '0359': 'One-arm reverse fly', '9819': 'Hanging knee raise', '1760': 'Goblet squat', '1459': 'Dumbbell RDL',
@@ -86,18 +89,23 @@ const ex = (id, sets, reps, extra = {}) => {
   return o
 }
 
+// Morning mobility, version 2 (2 December 2026): posture (rounded upper back, forward head),
+// anterior pelvic tilt and hamstrings. Bump MOBILITY_V when the list changes so refreshPlan
+// swaps the synced copy.
+export const MOBILITY_V = 2
 const MOBILITY = [
-  ex('4580', 1, 10, { rest: 0, note: '10 slow reps' }),
-  ex('3149', 1, 10, { rest: 0, note: 'Back against a wall. 10 reps, 2-breath hold each' }),
-  ex('4601', 1, 8, { rest: 0, note: '8 per side' }),
-  ex('2941', 1, 10, { rest: 0, note: 'Back, head and forearms on the wall' }),
-  ex('0688', 2, 8, { rest: 0, note: 'On the bar, straight arms, pull the shoulder blades down' }),
-  ex('4633', 1, 5, { rest: 0, note: '5 per side' }),
-  ex('4555', 1, 8, { rest: 0, note: '8 per side' }),
-  ex('1053', 1, 5, { rest: 0, note: '5 slow breaths per side, back glute squeezed' }),
-  ex('2936', 1, 10, { rest: 0, note: 'Knee to wall, heel down. 10 per side' }),
-  ex('1686', 1, 5, { rest: 0, note: 'Sit in a deep squat, reach one arm up and rotate. 5 per side' }),
-  ex('3013', 1, 12, { rest: 0, note: '12 reps' }),
+  ex('11572', 1, 5, { rest: 0, note: 'Upper back. Hands behind head, elbows in. Extend 5 times at 3 spots up the mid-back. Ribs down, no low-back arch' }),
+  ex('5062', 1, 10, { rest: 0, note: 'On the mat. Chin straight back, back of head into the floor. 10 reps, 3 s hold' }),
+  ex('2941', 1, 10, { rest: 0, note: 'Back, head and forearms on the wall. Slide up, exhale at the top. 10 slow reps' }),
+  ex('4568', 2, 15, { rest: 0, note: 'Straight arms at chest height, shoulder blades back and down, 3 s return. Band too heavy: 8 prone Y and 8 T raises instead' }),
+  ex('7553', 1, 2, { rest: 0, note: 'Forearm on the frame at shoulder height, step through. 45 s per side' }),
+  ex('0276', 1, 6, { rest: 0, note: 'Pelvis and core. Low back pressed to the mat the whole time, exhale fully as arm and leg lower. 6 per side, slow' }),
+  ex('1422', 1, 12, { rest: 0, note: 'Tuck the tailbone first, then lift. 2 s squeeze at the top. 12 reps' }),
+  ex('1053', 1, 2, { rest: 0, note: 'Half-kneeling. Tuck pelvis, squeeze back-leg glute, shift forward, same-side arm up. 45 s per side. Feel it at the front of the hip, not the low back' }),
+  ex('7622', 1, 6, { rest: 0, note: 'Hamstrings. Lying, band on one foot, leg straight, other leg flat. Per side 3 rounds: hold 20 s, press into the band at 30% for 5 s, relax and pull a little further' }),
+  ex('0959', 1, 5, { rest: 0, note: 'Ragdoll: knees bent so the chest rests on the thighs, hang 30 s. Then straighten the knees slowly 5 times, chest stays on the thighs' }),
+  ex('0951', 1, 1, { rest: 0, note: 'Heels down (hold the door frame if needed), elbows push the knees out. 45 s' }),
+  ex('5055', 1, 1, { rest: 0, note: 'Optional finisher. 30 s, shoulders relaxed' }),
 ]
 
 const UPPER = [
@@ -131,7 +139,7 @@ const CORE = [
 const RUN = [{ id: '0685', sets: 1, mode: 'cardio', min: 25, note: 'Zone 2: 140–151 bpm. Walk when you pass 151' }]
 
 export const PLAN_ROUTINES = [
-  { name: R.mobility, emoji: 'figureStrength', ex: MOBILITY, excludeFromProgression: true },
+  { name: R.mobility, emoji: 'figureStrength', ex: MOBILITY, excludeFromProgression: true, planV: MOBILITY_V },
   { name: R.upper, emoji: 'barbell', ex: UPPER, prog: 'double' },
   { name: R.lower, emoji: 'legs', ex: LOWER, prog: 'double' },
   { name: R.core, emoji: 'figureStrength', ex: CORE, prog: 'off' },
@@ -142,6 +150,23 @@ export const PLAN_ROUTINES = [
 export function missingRoutines(routines) {
   const have = new Set((routines || []).map(r => r.name))
   return PLAN_ROUTINES.filter(r => !have.has(r.name)).map(r => ({ ...JSON.parse(JSON.stringify(r)), id: uid() }))
+}
+
+/** Whether the synced morning mobility routine is an older version of the plan's. */
+export const mobilityOutdated = routines => {
+  const r = (routines || []).find(r => r.name === R.mobility)
+  return !!r && (r.planV || 1) < MOBILITY_V
+}
+
+/** Swaps an outdated morning mobility routine's moves for the current ones, keeping its id so its
+ *  history stays linked. Mutates `routines`; returns whether anything changed. */
+export function refreshPlan(routines) {
+  if (!mobilityOutdated(routines)) return false
+  const r = routines.find(r => r.name === R.mobility)
+  const fresh = PLAN_ROUTINES.find(p => p.name === R.mobility)
+  r.ex = JSON.parse(JSON.stringify(fresh.ex))
+  r.planV = MOBILITY_V
+  return true
 }
 
 export const routineNamed = (routines, name) => (routines || []).find(r => r.name === name) || null

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { weekOf, isDeload, setsFor, runOn, dayPlan, applyWeekSets, missingRoutines, PLAN_ROUTINES } from './my-plan.js'
+import { weekOf, isDeload, setsFor, runOn, dayPlan, applyWeekSets, missingRoutines, PLAN_ROUTINES, refreshPlan, mobilityOutdated, MOBILITY_V } from './my-plan.js'
 
 describe('my plan', () => {
   it('numbers the weeks from Monday 2 November 2026', () => {
@@ -47,5 +47,16 @@ describe('my plan', () => {
   it('adds only the routines that are missing', () => {
     expect(missingRoutines([]).length).toBe(PLAN_ROUTINES.length)
     expect(missingRoutines([{ name: 'Upper' }]).map(r => r.name)).not.toContain('Upper')
+  })
+  it('swaps an older morning mobility routine for the current one, keeping its id', () => {
+    const routines = [{ id: 'm1', name: 'Morning mobility', ex: [{ id: '4580' }] }, { id: 'u1', name: 'Upper', ex: [{ id: '0652' }] }]
+    expect(mobilityOutdated(routines)).toBe(true)
+    expect(refreshPlan(routines)).toBe(true)
+    expect(routines[0].id).toBe('m1')
+    expect(routines[0].planV).toBe(MOBILITY_V)
+    expect(routines[0].ex.length).toBe(12)
+    expect(routines[1].ex).toEqual([{ id: '0652' }])
+    expect(refreshPlan(routines)).toBe(false)
+    expect(refreshPlan([])).toBe(false)
   })
 })

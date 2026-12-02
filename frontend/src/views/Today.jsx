@@ -1,6 +1,6 @@
 // The home screen of this fork: what today holds in Pratik's plan (lib/my-plan.js), morning and
 // evening, with one tap to start each session in the openGym workout screen.
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
 import { todayISO, isoOf } from '../lib/format.js'
@@ -13,7 +13,7 @@ import { Button } from '../components/ui.jsx'
 import './Today.css'
 import { useConnectionTrouble } from '../components/SyncBanner.jsx'
 import {
-  R, dayPlan, routineNamed, missingRoutines, setsFor, applyWeekSets, applyRunMinutes,
+  R, dayPlan, routineNamed, missingRoutines, mobilityOutdated, refreshPlan, setsFor, applyWeekSets, applyRunMinutes,
   RUN_ZONE, STRIDES_NOTE, RUN_WARMUP, weekOf, SHORT
 } from '../lib/my-plan.js'
 
@@ -61,6 +61,8 @@ export default function Today() {
   const plan = dayPlan(iso)
   const isToday = iso === today
   const missing = missingRoutines(S.routines)
+  const outdated = mobilityOutdated(S.routines)
+  useEffect(() => { if (outdated) update(s => { refreshPlan(s.routines) }) }, [outdated])
   const mobility = routineNamed(S.routines, R.mobility)
   const evening = plan.evening ? routineNamed(S.routines, plan.evening) : null
   const run = routineNamed(S.routines, R.run)
@@ -84,7 +86,7 @@ export default function Today() {
   const morning = <div className="card mp-card" key="am">
     <div className="mp-when">Morning</div>
     <div className="row between" style={{ gap: 10 }}>
-      <div><h2 className="mp-title">Mobility</h2><div className="muted small">11 moves · about 15 min · posture and hips</div></div>
+      <div><h2 className="mp-title">Mobility</h2><div className="muted small">12 moves · about 15 min · posture, hips and hamstrings</div></div>
       {doneOn(S, iso, mobility) ? <span className="tag acc"><Icon name="check" /> Done</span>
         : isToday && mobility && <Button variant="primary" size="sm" icon="play" onClick={() => start(mobility)}>{S.active ? 'Resume' : 'Start'}</Button>}
     </div>
