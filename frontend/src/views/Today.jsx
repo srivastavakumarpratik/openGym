@@ -96,6 +96,7 @@ export default function Today() {
       <div className="muted small">13 moves · about 20 min · posture, hips and hamstrings</div>
       {mobility && <details className="mp-more"><summary className="small muted">Show the moves</summary><ExerciseList routine={mobility} week={1} /></details>}
     </div>
+    <Button variant="ghost" size="sm" icon="play" onClick={() => nav('/go')}>Open the simple phone screen</Button>
     {plan.kb && <div className="mp-run">
       <div className="mp-sub">2 · {plan.kb}</div>
       <div className="muted small">About 30 min · {kbNote}</div>

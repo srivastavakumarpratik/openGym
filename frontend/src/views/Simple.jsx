@@ -95,6 +95,21 @@ export default function Simple() {
   const kg = e.sets.some(s => s.w > 0)
   const step = 2
 
+  // A session started before today's kettlebell routine was planned (or from the full app with
+  // mobility only) gets it appended at the end.
+  const kbMissing = !!kb && !(A.routineIds || []).includes(kb.id)
+  const addKb = () => {
+    const { entries: more } = buildCombinedEntries(S, [kb.id])
+    update(s => {
+      if (!s.active) return
+      const from = s.active.entries.length
+      s.active.entries.push(...more)
+      s.active.routineIds = [...(s.active.routineIds || []), kb.id]
+      s.active.name = deriveSessionName(s.active.routineIds.map(id => s.routines.find(x => x.id === id)?.name).filter(Boolean))
+      applyWeekSets({ entries: s.active.entries.slice(from) }, plan.week, kb.id)
+    })
+  }
+
   const tick = k => {
     const wasDone = e.sets[k].done
     update(s => {
@@ -121,6 +136,7 @@ export default function Simple() {
       <button className="sx-link" onClick={() => setList(true)}>{idx + 1} / {entries.length} <Icon name="list" /></button>
     </header>
     <div className="sx-progress"><i style={{ width: (setsDone / totalSets * 100) + '%' }} /></div>
+    {kbMissing && <button className="sx-big ghost sx-add" onClick={addKb}>Add today’s kettlebell ({kb.name})</button>}
 
     <div className="sx-media"><Media ex={exOr(e.id)} key={e.id + idx} /></div>
     {routineName && <div className="sx-label">{routineName === R.mobility ? 'Mobility' : routineName}</div>}
