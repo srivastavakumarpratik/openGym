@@ -1,5 +1,5 @@
-// The home screen of this fork: what today holds in Pratik's plan (lib/my-plan.js), morning and
-// evening, with one tap to start each session in the openGym workout screen.
+// The home screen of this fork: today's morning block in Pratik's plan (lib/my-plan.js), mobility
+// then kettlebell, started with one tap as a single session in the openGym workout screen.
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
@@ -13,8 +13,7 @@ import { Button } from '../components/ui.jsx'
 import './Today.css'
 import { useConnectionTrouble } from '../components/SyncBanner.jsx'
 import {
-  R, dayPlan, routineNamed, missingRoutines, mobilityOutdated, refreshPlan, setsFor, applyWeekSets, applyRunMinutes,
-  RUN_ZONE, STRIDES_NOTE, RUN_WARMUP, weekOf, SHORT
+  R, dayPlan, routineNamed, missingRoutines, mobilityOutdated, refreshPlan, setsFor, applyWeekSets, weekOf, SHORT
 } from '../lib/my-plan.js'
 
 const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return isoOf(d) }
@@ -64,18 +63,16 @@ export default function Today() {
   const outdated = mobilityOutdated(S.routines)
   useEffect(() => { if (outdated) update(s => { refreshPlan(s.routines) }) }, [outdated])
   const mobility = routineNamed(S.routines, R.mobility)
-  const evening = plan.evening ? routineNamed(S.routines, plan.evening) : null
-  const run = routineNamed(S.routines, R.run)
-  const strengthWeek = plan.intro ? 1 : plan.week
+  const kb = plan.kb ? routineNamed(S.routines, plan.kb) : null
+  const parts = [mobility, kb].filter(Boolean)
+  const done = parts.length > 0 && parts.every(r => doneOn(S, iso, r))
 
-  const start = (routine, after) => {
-    if (!routine) return
+  const start = () => {
     if (S.active) { nav('/workout'); return }
-    beginWorkout([routine.id], null)
-    update(s => { if (s.active) after?.(s.active) })
+    if (!parts.length) return
+    beginWorkout(parts.map(r => r.id), null)
+    update(s => { if (s.active && kb) applyWeekSets(s.active, plan.week, kb.id) })
   }
-  const hour = new Date().getHours()
-  const eveningFirst = isToday && hour >= 12
 
   const setupCard = missing.length > 0 && <div className="card">
     <h2 style={{ marginTop: 0 }}>Set up your plan</h2>
@@ -83,42 +80,27 @@ export default function Today() {
     <Button variant="primary" icon="clipboard" onClick={() => update(s => { s.routines.push(...missingRoutines(s.routines)); s.gifSize = 'full'; s.weighIn = false })}>Add my plan</Button>
   </div>
 
-  const morning = <div className="card mp-card" key="am">
-    <div className="mp-when">Morning</div>
-    <div className="row between" style={{ gap: 10 }}>
-      <div><h2 className="mp-title">Mobility</h2><div className="muted small">12 moves · about 15 min · posture, hips and hamstrings</div></div>
-      {doneOn(S, iso, mobility) ? <span className="tag acc"><Icon name="check" /> Done</span>
-        : isToday && mobility && <Button variant="primary" size="sm" icon="play" onClick={() => start(mobility)}>{S.active ? 'Resume' : 'Start'}</Button>}
-    </div>
-    {mobility && <details className="mp-more"><summary className="small muted">Show the moves</summary><ExerciseList routine={mobility} week={9} /></details>}
-    {plan.run && <div className="mp-run">
-      <div className="row between" style={{ gap: 10 }}>
-        <div><div className="mp-sub">{plan.run.label} · {plan.run.min} min</div>
-          <div className="muted small">{RUN_ZONE}</div>
-          {plan.run.strides && <div className="muted small">{STRIDES_NOTE}</div>}
-          <div className="dim small">Before: {RUN_WARMUP}</div></div>
-        {doneOn(S, iso, run) ? <span className="tag acc"><Icon name="check" /> Done</span>
-          : isToday && run && <Button size="sm" icon="figureRun" onClick={() => start(run, a => applyRunMinutes(a, plan.run.min))}>Run</Button>}
-      </div>
-    </div>}
-  </div>
+  const kbNote = plan.deload ? 'Deload week: half the sets, same bell'
+    : 'Do the moves marked A1 and A2 back to back, rest, repeat. Same for B'
 
-  const eveningCard = <div className="card mp-card" key="pm">
-    <div className="mp-when">Evening · 4:30 PM</div>
-    {plan.evening ? <>
-      <div className="row between" style={{ gap: 10, marginBottom: 8 }}>
-        <div><h2 className="mp-title">{plan.evening}</h2>
-          <div className="muted small">{plan.intro ? 'First session: 2 sets each, stop 3 reps short of failure, find your working weights'
-            : plan.deload ? 'Deload week: half the sets, same weights'
-            : strengthWeek <= 1 ? 'Week 1: 2 sets per exercise' : plan.evening === R.core ? '3 rounds, 60 s rest between rounds' : 'Supersets: do 1 then 2, rest, repeat'}</div></div>
-        {doneOn(S, iso, evening) ? <span className="tag acc"><Icon name="check" /> Done</span>
-          : isToday && evening && <Button variant="primary" size="sm" icon="play" onClick={() => start(evening, a => applyWeekSets(a, strengthWeek))}>{S.active ? 'Resume' : 'Start'}</Button>}
-      </div>
-      {evening ? <ExerciseList routine={evening} week={strengthWeek} /> : <div className="dim small">Add your plan to see this session.</div>}
-    </> : <>
-      <h2 className="mp-title">Rest</h2>
-      <div className="muted small">No strength session today. A walk is fine.</div>
-    </>}
+  const morning = <div className="card mp-card">
+    <div className="mp-when">Morning block</div>
+    <div className="row between" style={{ gap: 10 }}>
+      <div><h2 className="mp-title">{plan.kb ? 'Mobility + kettlebell' : 'Mobility'}</h2>
+        <div className="muted small">{plan.kb ? 'About 50 min · one session, mobility first' : 'Sunday: mobility only, no kettlebell'}</div></div>
+      {done ? <span className="tag acc"><Icon name="check" /> Done</span>
+        : isToday && parts.length > 0 && <Button variant="primary" size="sm" icon="play" onClick={start}>{S.active ? 'Resume' : 'Start'}</Button>}
+    </div>
+    <div className="mp-run">
+      <div className="mp-sub">1 · Mobility</div>
+      <div className="muted small">13 moves · about 20 min · posture, hips and hamstrings</div>
+      {mobility && <details className="mp-more"><summary className="small muted">Show the moves</summary><ExerciseList routine={mobility} week={1} /></details>}
+    </div>
+    {plan.kb && <div className="mp-run">
+      <div className="mp-sub">2 · {plan.kb}</div>
+      <div className="muted small">About 30 min · {kbNote}</div>
+      {kb ? <ExerciseList routine={kb} week={plan.week} /> : <div className="dim small">Add your plan to see this session.</div>}
+    </div>}
   </div>
 
   // Mon … Sun of the week the shown day is in, with a dot per session done.
@@ -127,8 +109,8 @@ export default function Today() {
   const strip = Array.from({ length: 7 }, (_, i) => {
     const d = addDays(monday, i)
     const p = dayPlan(d)
-    const ev = p.evening ? routineNamed(S.routines, p.evening) : null
-    const dots = d < '2026-11-01' ? [] : [doneOn(S, d, mobility), ...(p.run ? [doneOn(S, d, run)] : []), ...(p.evening ? [doneOn(S, d, ev)] : [])]
+    const k = p.kb ? routineNamed(S.routines, p.kb) : null
+    const dots = [doneOn(S, d, mobility), ...(p.kb ? [doneOn(S, d, k)] : [])]
     return <button key={d} className={'mp-day' + (d === iso ? ' on' : '') + (d === today ? ' now' : '')} onClick={() => setIso(d)}>
       <span className="small dim">{nice(d, { weekday: 'narrow' })}</span>
       <span className="mp-daynum">{+d.slice(8)}</span>
@@ -136,7 +118,7 @@ export default function Today() {
     </button>
   })
 
-  const wk = plan.intro ? 'First session' : plan.week ? 'Week ' + plan.week + (plan.deload ? ' · deload' : '') : 'Before the plan starts'
+  const wk = plan.week ? 'Week ' + plan.week + (plan.deload ? ' · deload' : '') : 'Before the kettlebell plan starts'
 
   return <div className="narrow mp-today">
     <div className="hdr">
@@ -156,6 +138,6 @@ export default function Today() {
       {!isToday && <div style={{ display: 'flex', justifyContent: 'center', marginTop: 8 }}><Button size="sm" variant="ghost" onClick={() => setIso(today)}>Back to today</Button></div>}
     </div>
     {setupCard}
-    {eveningFirst ? [eveningCard, morning] : [morning, eveningCard]}
+    {morning}
   </div>
 }
