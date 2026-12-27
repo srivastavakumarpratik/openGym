@@ -24,6 +24,8 @@ describe('my plan', () => {
     expect(dayPlan('2026-12-30').kb).toBe(R.push)
     expect(dayPlan('2027-01-02').kb).toBe(R.pull)
     expect(dayPlan('2027-01-03').kb).toBeNull()
+    expect(dayPlan('2026-12-27').kb).toBe(R.pull)
+    expect(dayPlan('2026-12-20').kb).toBeNull()
   })
   it('trims only the kettlebell entries on a deload, keeping warm-ups', () => {
     const active = { entries: [

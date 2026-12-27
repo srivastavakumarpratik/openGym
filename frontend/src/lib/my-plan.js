@@ -41,10 +41,14 @@ export const isDeload = week => week > 0 && week % 4 === 0
 /** Working sets for an exercise the plan writes as `base` sets: half on a deload week. */
 export const setsFor = (base, week) => isDeload(week) ? Math.max(1, Math.ceil(base / 2)) : base
 
+// One-off kettlebell days outside the weekly pattern. Sunday 27 December 2026: a pull session the
+// day before the plan starts, so it alternates into Monday's push.
+const EXTRA_KB = { '2026-12-27': R.pull }
+
 /** What a date holds: mobility every day, and the kettlebell routine name or null (Sunday). */
 export function dayPlan(iso) {
   const week = weekOf(iso)
-  const kb = { 1: R.push, 2: R.pull, 3: R.push, 4: R.pull, 5: R.push, 6: R.pull }[weekdayOf(iso)] || null
+  const kb = EXTRA_KB[iso] || { 1: R.push, 2: R.pull, 3: R.push, 4: R.pull, 5: R.push, 6: R.pull }[weekdayOf(iso)] || null
   return { iso, week, deload: isDeload(week), kb }
 }
 
