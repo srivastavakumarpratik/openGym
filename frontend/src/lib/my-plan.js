@@ -16,9 +16,9 @@ export const SHORT = {
   '4633': 'World’s greatest stretch', '4555': '90/90 hip switches', '1053': 'Half-kneeling hip flexor stretch',
   '7622': 'Lying band hamstring stretch', '2936': 'Knee-to-wall ankle rocks', '1686': 'Deep squat with reach',
   '0276': 'Dead bug', '3013': 'Glute bridge',
-  '0549': 'Kettlebell swing', '0534': 'Goblet squat', '2934': 'Half-kneeling one-arm press', '0662': 'Push-up',
-  '1298': 'One-arm floor press', '5860': 'Overhead triceps extension', '5099': 'One-arm farmer’s carry',
-  '0652': 'Pull-up', '0541': 'One-arm row', '4523': 'Single-leg deadlift', '4538': 'Kettlebell pullover',
+  '0551': 'Turkish get-up', '0549': 'Kettlebell swing', '4531': 'One-arm clean and press', '0662': 'Push-up',
+  '0534': 'Goblet squat', '1298': 'One-arm floor press', '5860': 'Overhead triceps extension',
+  '0542': 'One-arm snatch', '0652': 'Pull-up', '0541': 'One-arm row', '4523': 'Single-leg deadlift', '4538': 'Kettlebell pullover',
   '5857': 'Kettlebell curl', '9819': 'Hanging knee raise',
 }
 
@@ -84,22 +84,22 @@ const MOBILITY = [
 // reaches the top of the range, slow the lowering to 3 s, then move to a heavier bell. Set the
 // weight to your bell on the first session; it is saved from then on.
 const PUSH = [
-  ex('0549', 5, 10, { rest: 45, note: 'Hips throw the bell, arms just hold on. Stand tall at the top. Swings feel off: 10 deadlifts instead' }),
-  ex('0534', 3, [8, 12], { rest: 60, note: 'Bell at the chest, sit down between the heels, heels stay down' }),
-  ex('2934', 3, [6, 8], { sg: 'a', sgRest: 60, note: 'Per arm. Kneel on the same side as the bell, squeeze that glute, no leaning back' }),
-  ex('0662', 3, [8, 15], { sg: 'a', note: 'Stop 2 reps before you could not do another. Body in one straight line' }),
-  ex('1298', 3, [8, 12], { sg: 'b', sgRest: 60, note: 'Per arm. Lying on the floor, press straight up, elbow touches the floor at the bottom' }),
-  ex('5860', 2, [10, 12], { sg: 'b', note: 'Hold the bell by the horns behind your head, elbows point up. Ribs down' }),
-  ex('5099', 2, 2, { rest: 30, note: '30 s per hand. Walk tall, do not lean toward the bell' }),
+  ex('0551', 3, 1, { rest: 30, note: 'Slow. 1 per side each set. Eyes on the bell, arm locked straight. Start light' }),
+  ex('0549', 5, 10, { rest: 45, note: 'Hips throw the bell, arms just hold on. Stand tall at the top' }),
+  ex('4531', 4, 5, { sg: 'a', sgRest: 60, note: '5 per arm. Clean to the chest, then press up. Bell rests soft on the forearm' }),
+  ex('0662', 4, [8, 15], { sg: 'a', note: 'Stop 2 reps before failure. Body in one straight line' }),
+  ex('0534', 3, [8, 12], { rest: 60, note: 'Bell at the chest, sit between the heels, heels down' }),
+  ex('1298', 3, [8, 12], { sg: 'b', sgRest: 60, note: 'Per arm. Lie on the floor, press straight up' }),
+  ex('5860', 2, [10, 12], { sg: 'b', note: 'Bell behind the head, elbows point up, ribs down' }),
 ]
 const PULL = [
-  ex('0549', 5, 10, { rest: 45, note: 'Same as the push day. Swings feel off: 10 deadlifts instead' }),
-  ex('0652', 4, [3, 8], { sg: 'a', sgRest: 75, note: 'Each set: your max minus 1. Under 3 reps: jump up and lower slowly for 5 s, 3 times' }),
-  ex('0541', 3, [8, 12], { sg: 'a', note: 'Per arm. Free hand on the front thigh, pull the elbow back to the hip' }),
-  ex('4523', 3, [6, 8], { rest: 60, note: 'Per leg. Bell in the hand opposite the standing leg. Wobbly: keep the back toes on the floor' }),
-  ex('4538', 2, [10, 12], { sg: 'b', sgRest: 60, note: 'Lie down, knees bent. Bell over the chest, lower it behind the head with bent elbows, low back stays down' }),
-  ex('5857', 2, [10, 12], { sg: 'b', note: 'Elbows stay at your sides, no swinging' }),
-  ex('9819', 3, [8, 12], { rest: 45, note: 'No swinging, knees up to hip height, lower slowly' }),
+  ex('0542', 5, 5, { rest: 45, note: '5 per arm. A swing that ends overhead. Punch through at the top so the bell does not slam the wrist' }),
+  ex('0652', 4, [3, 8], { sg: 'a', sgRest: 75, note: 'Each set: your max minus 1. Under 3: jump up, lower slowly over 5 s, 3 times' }),
+  ex('0541', 3, [8, 12], { sg: 'a', note: 'Per arm. Pull the elbow back to the hip' }),
+  ex('4523', 3, [6, 8], { rest: 60, note: 'Per leg. Bell in the opposite hand. Wobbly: back toes stay on the floor' }),
+  ex('4538', 2, [10, 12], { sg: 'b', sgRest: 60, note: 'Lie down, knees bent. Lower the bell behind the head, low back stays down' }),
+  ex('5857', 2, [10, 12], { sg: 'b', note: 'Elbows at your sides, no swinging' }),
+  ex('9819', 3, [8, 12], { rest: 45, note: 'Knees up to hip height, no swinging' }),
 ]
 
 export const PLAN_ROUTINES = [
