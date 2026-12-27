@@ -42,7 +42,7 @@ export default function GhSettings() {
 
   return <div className="narrow">
     <div className="hdr">
-      <button className="iconbtn" onClick={() => nav('/home')} aria-label="Back"><Icon name="chevronLeft" /></button>
+      <button className="iconbtn" data-back="/home" onClick={() => nav('/home')} aria-label="Back"><Icon name="chevronLeft" /></button>
       <div className="grow"><h1>Settings</h1></div>
     </div>
 
