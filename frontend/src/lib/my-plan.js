@@ -80,32 +80,34 @@ const MOBILITY = [
   ex('3013', 1, 12, { rest: 0, note: '12 reps, 2 s squeeze at the top' }),
 ]
 
-// Kettlebell sessions. One bell, so a set gets harder by reps, not by weight: when every set
-// reaches the top of the range, slow the lowering to 3 s, then move to a heavier bell. Set the
-// weight to your bell on the first session; it is saved from then on.
+// Kettlebell sessions with one adjustable kettlebell (12 to 24 kg). Starting weights are
+// estimates. When every set reaches the top of the rep range with clean form, go up one step on
+// the bell next session and start again at the bottom of the range.
+// Bump KB_V when the kettlebell lists change so refreshPlan swaps the synced copies.
+export const KB_V = 2
 const PUSH = [
-  ex('0551', 3, 1, { rest: 30, note: 'Slow. 1 per side each set. Eyes on the bell, arm locked straight. Start light' }),
-  ex('0549', 5, 10, { rest: 45, note: 'Hips throw the bell, arms just hold on. Stand tall at the top' }),
-  ex('4531', 4, 5, { sg: 'a', sgRest: 60, note: '5 per arm. Clean to the chest, then press up. Bell rests soft on the forearm' }),
+  ex('0551', 3, 1, { w: 12, rest: 30, note: 'Slow. 1 per side each set. Eyes on the bell, arm locked straight. Stay at 12 kg until it feels smooth' }),
+  ex('0549', 5, 10, { w: 16, rest: 45, note: 'Hips throw the bell, arms just hold on. Stand tall at the top' }),
+  ex('4531', 4, 5, { w: 12, sg: 'a', sgRest: 60, note: '5 per arm. Clean to the chest, then press up. Bell rests soft on the forearm' }),
   ex('0662', 4, [8, 15], { sg: 'a', note: 'Stop 2 reps before failure. Body in one straight line' }),
-  ex('0534', 3, [8, 12], { rest: 60, note: 'Bell at the chest, sit between the heels, heels down' }),
-  ex('1298', 3, [8, 12], { sg: 'b', sgRest: 60, note: 'Per arm. Lie on the floor, press straight up' }),
-  ex('5860', 2, [10, 12], { sg: 'b', note: 'Bell behind the head, elbows point up, ribs down' }),
+  ex('0534', 3, [8, 12], { w: 16, rest: 60, note: 'Bell at the chest, sit between the heels, heels down' }),
+  ex('1298', 3, [8, 12], { w: 12, sg: 'b', sgRest: 60, note: 'Per arm. Lie on the floor, press straight up' }),
+  ex('5860', 2, [10, 12], { w: 12, sg: 'b', note: 'Bell behind the head, elbows point up, ribs down' }),
 ]
 const PULL = [
-  ex('0542', 5, 5, { rest: 45, note: '5 per arm. A swing that ends overhead. Punch through at the top so the bell does not slam the wrist' }),
+  ex('0542', 5, 5, { w: 12, rest: 45, note: '5 per arm. A swing that ends overhead. Punch through at the top so the bell does not slam the wrist' }),
   ex('0652', 4, [3, 8], { sg: 'a', sgRest: 75, note: 'Each set: your max minus 1. Under 3: jump up, lower slowly over 5 s, 3 times' }),
-  ex('0541', 3, [8, 12], { sg: 'a', note: 'Per arm. Pull the elbow back to the hip' }),
-  ex('4523', 3, [6, 8], { rest: 60, note: 'Per leg. Bell in the opposite hand. Wobbly: back toes stay on the floor' }),
-  ex('4538', 2, [10, 12], { sg: 'b', sgRest: 60, note: 'Lie down, knees bent. Lower the bell behind the head, low back stays down' }),
-  ex('5857', 2, [10, 12], { sg: 'b', note: 'Elbows at your sides, no swinging' }),
+  ex('0541', 3, [8, 12], { w: 16, sg: 'a', note: 'Per arm. Pull the elbow back to the hip' }),
+  ex('4523', 3, [6, 8], { w: 16, rest: 60, note: 'Per leg. Bell in the opposite hand. Wobbly: back toes stay on the floor' }),
+  ex('4538', 2, [10, 12], { w: 12, sg: 'b', sgRest: 60, note: 'Lie down, knees bent. Lower the bell behind the head, low back stays down' }),
+  ex('5857', 2, [10, 12], { w: 12, sg: 'b', note: 'Elbows at your sides, no swinging. 12 kg too heavy: your dumbbell at 8 to 10 kg' }),
   ex('9819', 3, [8, 12], { rest: 45, note: 'Knees up to hip height, no swinging' }),
 ]
 
 export const PLAN_ROUTINES = [
   { name: R.mobility, emoji: 'figureStrength', ex: MOBILITY, excludeFromProgression: true, planV: MOBILITY_V },
-  { name: R.push, emoji: 'barbell', ex: PUSH, prog: 'off' },
-  { name: R.pull, emoji: 'barbell', ex: PULL, prog: 'off' },
+  { name: R.push, emoji: 'barbell', ex: PUSH, prog: 'off', planV: KB_V },
+  { name: R.pull, emoji: 'barbell', ex: PULL, prog: 'off', planV: KB_V },
 ]
 
 /** Fresh copies of the plan's routines that are missing from `routines` (matched by name). */
@@ -114,21 +116,22 @@ export function missingRoutines(routines) {
   return PLAN_ROUTINES.filter(r => !have.has(r.name)).map(r => ({ ...JSON.parse(JSON.stringify(r)), id: uid() }))
 }
 
-/** Whether the synced morning mobility routine is an older version of the plan's. */
-export const mobilityOutdated = routines => {
-  const r = (routines || []).find(r => r.name === R.mobility)
-  return !!r && (r.planV || 1) < MOBILITY_V
-}
+/** Whether any synced plan routine is an older version of the plan's. */
+export const planOutdated = routines =>
+  PLAN_ROUTINES.some(p => { const r = (routines || []).find(r => r.name === p.name); return !!r && (r.planV || 1) < p.planV })
 
-/** Swaps an outdated morning mobility routine's moves for the current ones, keeping its id so its
- *  history stays linked. Mutates `routines`; returns whether anything changed. */
+/** Swaps the moves of every outdated plan routine for the current ones, keeping each routine's id
+ *  so its history stays linked. Mutates `routines`; returns whether anything changed. */
 export function refreshPlan(routines) {
-  if (!mobilityOutdated(routines)) return false
-  const r = routines.find(r => r.name === R.mobility)
-  const fresh = PLAN_ROUTINES.find(p => p.name === R.mobility)
-  r.ex = JSON.parse(JSON.stringify(fresh.ex))
-  r.planV = MOBILITY_V
-  return true
+  let changed = false
+  for (const p of PLAN_ROUTINES) {
+    const r = (routines || []).find(r => r.name === p.name)
+    if (!r || (r.planV || 1) >= p.planV) continue
+    r.ex = JSON.parse(JSON.stringify(p.ex))
+    r.planV = p.planV
+    changed = true
+  }
+  return changed
 }
 
 export const routineNamed = (routines, name) => (routines || []).find(r => r.name === name) || null

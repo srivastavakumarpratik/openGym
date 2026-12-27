@@ -13,7 +13,7 @@ import { Button } from '../components/ui.jsx'
 import './Today.css'
 import { useConnectionTrouble } from '../components/SyncBanner.jsx'
 import {
-  R, dayPlan, routineNamed, missingRoutines, mobilityOutdated, refreshPlan, setsFor, applyWeekSets, weekOf, SHORT
+  R, dayPlan, routineNamed, missingRoutines, planOutdated, refreshPlan, setsFor, applyWeekSets, weekOf, SHORT
 } from '../lib/my-plan.js'
 
 const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return isoOf(d) }
@@ -60,7 +60,7 @@ export default function Today() {
   const plan = dayPlan(iso)
   const isToday = iso === today
   const missing = missingRoutines(S.routines)
-  const outdated = mobilityOutdated(S.routines)
+  const outdated = planOutdated(S.routines)
   useEffect(() => { if (outdated) update(s => { refreshPlan(s.routines) }) }, [outdated])
   const mobility = routineNamed(S.routines, R.mobility)
   const kb = plan.kb ? routineNamed(S.routines, plan.kb) : null

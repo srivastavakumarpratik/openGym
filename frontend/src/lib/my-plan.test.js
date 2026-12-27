@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { weekOf, isDeload, setsFor, dayPlan, applyWeekSets, missingRoutines, PLAN_ROUTINES, refreshPlan, mobilityOutdated, MOBILITY_V, R } from './my-plan.js'
+import { weekOf, isDeload, setsFor, dayPlan, applyWeekSets, missingRoutines, PLAN_ROUTINES, refreshPlan, planOutdated, MOBILITY_V, R } from './my-plan.js'
 
 describe('my plan', () => {
   it('numbers the weeks from Monday 28 December 2026', () => {
@@ -41,7 +41,7 @@ describe('my plan', () => {
   })
   it('swaps an older morning mobility routine for version 3, keeping its id', () => {
     const routines = [{ id: 'm1', name: 'Morning mobility', planV: 2, ex: [{ id: '11572' }] }, { id: 'u1', name: 'Upper', ex: [{ id: '0652' }] }]
-    expect(mobilityOutdated(routines)).toBe(true)
+    expect(planOutdated(routines)).toBe(true)
     expect(refreshPlan(routines)).toBe(true)
     expect(routines[0].id).toBe('m1')
     expect(routines[0].planV).toBe(MOBILITY_V)
@@ -53,6 +53,13 @@ describe('my plan', () => {
     expect(routines[1].ex).toEqual([{ id: '0652' }])
     expect(refreshPlan(routines)).toBe(false)
     expect(refreshPlan([])).toBe(false)
+  })
+  it('updates synced kettlebell routines to the current weights', () => {
+    const routines = [{ id: 'k1', name: R.push, ex: [{ id: '0549', weight: 0 }] }]
+    expect(refreshPlan(routines)).toBe(true)
+    expect(routines[0].id).toBe('k1')
+    expect(routines[0].ex.find(e => e.id === '0549').weight).toBe(16)
+    expect(refreshPlan(routines)).toBe(false)
   })
   it('uses only exercises that exist in the catalogue', async () => {
     const { EXDB } = await import('./exercises-data.js')
