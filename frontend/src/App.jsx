@@ -44,6 +44,7 @@ import Login from './views/Login.jsx'
 import GhConnect from './views/GhConnect.jsx'
 import { GH_BUILD } from './lib/gh-sync.js'
 import Today from './views/Today.jsx'
+import Simple from './views/Simple.jsx'
 import GhSettings from './views/GhSettings.jsx'
 import MobileOnboarding from './views/MobileOnboarding.jsx'
 import PermissionSteps from './views/PermissionSteps.jsx'
@@ -279,7 +280,7 @@ function Shell() {
   }, [inWorkout])
   // The chat owns the bottom of the screen as well: its composer sits where the tabs would be.
   // The first-launch card has no tabs either: they changed the route behind it.
-  const noTabs = inWorkout || loc.pathname === '/coach' || needsMobileOnboarding || permSteps
+  const noTabs = inWorkout || loc.pathname === '/coach' || (GH_BUILD && loc.pathname === '/go') || needsMobileOnboarding || permSteps
 
   const authed = user || isGuest
   // The boot screen in index.html covers the start; it goes once there is something to show.
@@ -296,6 +297,7 @@ function Shell() {
     // This fork's build: only what the plan needs.
     <Routes location={l}>
       <Route path="/home" element={<Today />} />
+      <Route path="/go" element={<Simple />} />
       <Route path="/plan" element={<Plan />} />
       <Route path="/plan/r/:id" element={<RoutineEdit />} />
       <Route path="/workout" element={<Workout />} />
