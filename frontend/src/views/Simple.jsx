@@ -65,7 +65,7 @@ export default function Simple() {
     const done = parts.length && (S.workouts || []).some(w => w?.d === todayISO() && parts.every(r => (w.routineIds || []).includes(r.id)))
     return <div className="sx">
       <header className="sx-top">
-        <button className="sx-link" onClick={() => nav('/home')}><Icon name="chevronLeft" /> Full app</button>
+        <button className="sx-link" data-back="/home" onClick={() => nav('/home')}><Icon name="chevronLeft" /> Full app</button>
       </header>
       <h1 className="sx-h1">{plan.kb ? 'Mobility + kettlebell' : 'Mobility'}</h1>
       <p className="sx-sub">{plan.kb ? 'About 50 min · ' + plan.kb : 'About 20 min'}{plan.deload ? ' · lighter week' : ''}</p>
@@ -117,7 +117,7 @@ export default function Simple() {
 
   return <div className="sx">
     <header className="sx-top">
-      <button className="sx-link" onClick={() => nav('/home')}><Icon name="chevronLeft" /> Full app</button>
+      <button className="sx-link" data-back="/home" onClick={() => nav('/home')}><Icon name="chevronLeft" /> Full app</button>
       <button className="sx-link" onClick={() => setList(true)}>{idx + 1} / {entries.length} <Icon name="list" /></button>
     </header>
     <div className="sx-progress"><i style={{ width: (setsDone / totalSets * 100) + '%' }} /></div>
